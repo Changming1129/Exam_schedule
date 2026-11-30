@@ -1404,6 +1404,7 @@
       appState.days.push({
         id: `day-${Date.now()}`,
         name: `第 ${nextIdx} 天`,
+        examDate: "",
         subjects: [
           { id: `s-${Date.now()}-1`, period: "第一節", name: "評量科目", startTime: "08:30", endTime: "09:15" }
         ]
@@ -1621,15 +1622,19 @@
     /* Timeline & Status Evaluator */
     function evaluateExamTimeline() {
       const now = new Date();
-      // 若今天有設定評量日期，優先自動切換至該日；沒有符合日期時保留手動預覽/目前選擇。
-      const todayKey = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
-      const matchedDayIndex = (appState.days || []).findIndex(d => d.examDate === todayKey);
-      if (matchedDayIndex >= 0 && matchedDayIndex !== appState.currentDayIndex) {
-        appState.currentDayIndex = matchedDayIndex;
-        manualPreviewSubjectId = null;
-        persistData();
-        renderDayTabs();
-        renderMiddleSchedule();
+      // 管理台開啟時，日期欄位正在編輯；暫停前台自動切換，避免每秒覆寫管理台選取的天數。
+      const isControlConsoleOpen = controlModal && controlModal.classList.contains("flex");
+      if (!isControlConsoleOpen) {
+        // 若今天有設定評量日期，優先自動切換至該日；沒有符合日期時保留手動預覽/目前選擇。
+        const todayKey = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+        const matchedDayIndex = (appState.days || []).findIndex(d => d.examDate === todayKey);
+        if (matchedDayIndex >= 0 && matchedDayIndex !== appState.currentDayIndex) {
+          appState.currentDayIndex = matchedDayIndex;
+          manualPreviewSubjectId = null;
+          persistData();
+          renderDayTabs();
+          renderMiddleSchedule();
+        }
       }
       const currentMinutes = now.getHours() * 60 + now.getMinutes();
       const currentSeconds = now.getSeconds();
